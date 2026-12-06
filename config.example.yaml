@@ -1,0 +1,36 @@
+# data-ops-mcp configuration. Copy to ~/.config/data-ops-mcp/config.yaml
+# (or point DATA_OPS_MCP_CONFIG at it). Credentials are never stored here:
+# each instance names an environment variable (auth_env) and/or an OS keychain
+# service (auth_keychain_service) that holds a bearer token.
+
+# Which system this process serves. Overridden by the --server flag.
+server: airflow            # airflow | spark_history | argocd
+
+allow_writes: false        # true enables trigger_dag_run (Airflow)
+allow_secrets: false       # true permits list_variables reveal=true (Airflow)
+request_timeout_s: 30      # total time per HTTP request
+connect_timeout_s: 5       # time to establish the TCP connection (dead hosts fail fast)
+max_wait_s: 1500           # cap for wait tools; must stay below 30 minutes (max 1740)
+
+airflow:
+  instances:
+    prod:
+      url: https://airflow.example.test
+      auth_env: AIRFLOW_PROD_TOKEN
+      default: true
+    staging:
+      url: https://airflow-staging.example.test
+      auth_env: AIRFLOW_STAGING_TOKEN
+      # auth_keychain_service: airflow-staging   # alternative to auth_env
+
+spark_history:
+  instances:
+    main:
+      url: https://spark-history.example.test
+      auth_env: SPARK_HISTORY_TOKEN
+
+argocd:
+  instances:
+    main:
+      url: https://argocd.example.test
+      auth_env: ARGOCD_TOKEN
